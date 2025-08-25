@@ -1,59 +1,68 @@
-# KonexInventarioAppFront
+# Sistema de Gestión de Medicamentos - Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.2.0.
+Frontend desarrollado con Angular 20 para el sistema de gestión de medicamentos con arquitectura de microservicios.
 
-## Development server
+## 🏗️ Arquitectura
+- **Frontend**: Angular 20 + PrimeNG
+- **Backend**: 2 Microservicios Spring Boot
+- **Comunicación**: APIs REST
 
-To start a local development server, run:
+## ⚡ Inicio Rápido
 
-```bash
-ng serve
+### Prerequisitos
+- Node.js 18+
+- **Backend funcionando** (puertos 8081 y 8082)
+
+### 🚀 Ejecutar la Aplicación
+
+## 1. Instalar dependencias
+
+```
+npm install
+```
+## 2. Iniciar servidor de desarrollo
+
+```
+ng serve -o
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## 3. abrir navegador en http://localhost:4200
 
-## Code scaffolding
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### 🔗 Backend Requerido
 
-```bash
-ng generate component component-name
-```
+Asegúrate de que los microservicios estén corriendo:
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Terminal 1 - Inventario Service
+````
+cd ../inventario-service
+mvn spring-boot:run
+````
 
-```bash
-ng generate --help
-```
 
-## Building
+## Terminal 2 - Ventas Service
+````
+cd ../ventas-service
+mvn spring-boot:run
+````
+## 🌐 URLs del Sistema
 
-To build the project run:
+| Componente | URL | Estado |
+|------------|-----|---------|
+| **Frontend** | http://localhost:4200 | ⚡ Este proyecto |
+| **API Inventario** | http://localhost:8081 | 🔗 Backend requerido |
+| **API Ventas** | http://localhost:8082 | 🔗 Backend requerido |
 
-```bash
-ng build
-```
+## 🎯 Funcionalidades
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+### ✅ Gestión de Medicamentos
+- Listar medicamentos con filtros y paginación
+- Crear, editar y eliminar medicamentos
+- Control de stock en tiempo real
+- Realizar ventas
+- Comunicación directa con microservicio de inventario
 
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+### ✅ Interfaz de Usuario
+- Diseño con PrimeNG
+- Tablas interactivas 
+- Formularios con validaciones
