@@ -1,0 +1,162 @@
+<h1 class="text-center">Lista de medicamentos</h1>
+
+<!-- Botón para abrir modal -->
+ <div class="mb-4">
+    <p-button label="Nuevo Medicamento" icon="pi pi-plus" class="mb-2" (click)="showModal()"></p-button>
+ </div>
+
+
+<!-- Un solo modal que cambia según el modo -->
+<p-dialog [header]="getModalTitle()" [(visible)]="displayModal" [modal]="true"
+    [style]="{width: modalMode === 'sell' ? '400px' : '500px'}" [draggable]="false" [resizable]="false">
+
+    <!-- Contenido para CREAR/EDITAR -->
+    @if (modalMode === 'create' || modalMode === 'edit') {
+    <div class="flex flex-column gap-4 p-4">
+        <!-- Nombre -->
+        <div class="flex flex-column gap-2">
+            <label for="name" class="font-semibold text-900">Nombre</label>
+            <input id="name" type="text" pInputText [(ngModel)]="newMedicine.name"
+                placeholder="Ingrese el nombre del medicamento" class="w-full" />
+        </div>
+
+        <!-- Laboratorio -->
+        <div class="flex flex-column gap-2">
+            <label for="laboratory" class="font-semibold text-900">Laboratorio</label>
+            <input id="laboratory" type="text" pInputText [(ngModel)]="newMedicine.laboratory"
+                placeholder="Ingrese el laboratorio" class="w-full" />
+        </div>
+
+        <!-- Fechas en una fila -->
+        <div class="grid">
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2">
+                    <label for="manufacturingDate" class="font-semibold text-900">Fecha de fabricación</label>
+                    <input id="manufacturingDate" type="date" pInputText [(ngModel)]="newMedicine.manufacturingDate"
+                        class="w-full" />
+                </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2">
+                    <label for="expirationDate" class="font-semibold text-900">Fecha de vencimiento</label>
+                    <input id="expirationDate" type="date" pInputText [(ngModel)]="newMedicine.expirationDate"
+                        class="w-full" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock y Precio en una fila -->
+        <div class="grid">
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2">
+                    <label for="stock" class="font-semibold text-900">Stock</label>
+                    <input id="stock" type="number" pInputText [(ngModel)]="newMedicine.stock" min="0" step="1"
+                        placeholder="0" class="w-full" />
+                </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="flex flex-column gap-2">
+                    <label for="unitPrice" class="font-semibold text-900">Valor Unitario</label>
+                    <input id="unitPrice" type="number" pInputText [(ngModel)]="newMedicine.unitPrice" min="0"
+                        step="0.01" placeholder="0.00" class="w-full" />
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Contenido para VENDER -->
+    @if (modalMode === 'sell') {
+    <div class="flex flex-column gap-4 p-4">
+        <div class="p-3 border-round-md surface-100">
+            <h4 class="mt-0 mb-2">{{ currentMedicineForSale?.name }}</h4>
+            <p class="m-0"><strong>Laboratorio:</strong> {{ currentMedicineForSale?.laboratory }}</p>
+            <p class="m-0"><strong>Stock disponible:</strong> {{ currentMedicineForSale?.stock }}</p>
+            <p class="m-0"><strong>Precio unitario:</strong> ${{ currentMedicineForSale?.unitPrice }}</p>
+        </div>
+
+        <div class="flex flex-column gap-2">
+            <label for="sellQuantity" class="font-semibold text-900">Cantidad a vender</label>
+            <input id="sellQuantity" type="number" pInputText [(ngModel)]="sellQuantity" [min]="1"
+                [max]="currentMedicineForSale?.stock" step="1" class="w-full" />
+        </div>
+
+        <div class="p-3 border-round-md surface-200">
+            <h4 class="mt-0 mb-0">
+                <strong>Total: ${{ (sellQuantity * (currentMedicineForSale?.unitPrice || 0)).toFixed(2) }}</strong>
+            </h4>
+        </div>
+    </div>
+    }
+
+    <!-- Footer dinámico -->
+    <ng-template pTemplate="footer">
+        <div class="flex justify-content-end gap-2 p-3">
+            <p-button label="Cancelar" icon="pi pi-times" severity="secondary" [text]="true" (click)="hideModal()">
+            </p-button>
+
+            @if (modalMode === 'create') {
+            <p-button label="Guardar" icon="pi pi-check" severity="success" (click)="saveMedicine()">
+            </p-button>
+            }
+
+            @if (modalMode === 'edit') {
+            <p-button label="Actualizar" icon="pi pi-save" severity="success" (click)="saveMedicine()">
+            </p-button>
+            }
+
+            @if (modalMode === 'sell') {
+            <p-button label="Confirmar Venta" icon="pi pi-shopping-cart" severity="success" (click)="confirmSale()">
+            </p-button>
+            }
+        </div>
+    </ng-template>
+</p-dialog>
+
+@if (loading) {
+<p>Cargando...</p>
+}
+@else if (error) {
+<p>Error: {{ error }}</p>
+}
+@else if (medicines.length > 0) {
+<p-table [value]="medicines" stripedRows [tableStyle]="{'min-width': '50rem'}">
+
+    <ng-template pTemplate="header">
+        <tr>
+            <th class="text-center">Id</th>
+            <th class="text-center">Nombre</th>
+            <th class="text-center">Laboratorio</th>
+            <th class="text-center">Fecha de vencimiento</th>
+            <th class="text-center">Stock</th>
+            <th class="text-center">Valor Unitario</th>
+            <th class="text-center">Acciones</th>
+        </tr>
+    </ng-template>
+
+    <!-- Body -->
+    <ng-template pTemplate="body" let-medicine>
+        <tr>
+            <td class="text-center">{{ medicine.id }}</td>
+            <td class="text-center">{{ medicine.name }}</td>
+            <td class="text-center">{{ medicine.laboratory }}</td>
+            <td class="text-center">{{ medicine.expirationDate }}</td>
+            <td class="text-center">{{ medicine.stock }}</td>
+            <td class="text-center">{{ medicine.unitPrice}}</td>
+            <td class="text-center">
+                <p-button label="Vender" icon="pi pi-shopping-cart" class="mr-2" (click)="sell(medicine)">
+                </p-button>
+
+                <p-button label="Editar" severity="info" icon="pi pi-pencil" class="mr-2" (click)="edit(medicine)">
+                </p-button>
+
+                <p-button label="Eliminar" severity="danger" icon="pi pi-trash" class="" (click)="deleteMedicine(medicine.id)">
+                </p-button>
+            </td>
+        </tr>
+    </ng-template>
+
+</p-table>
+}
